@@ -1,0 +1,50 @@
+-- 1. Table for all Users (Students, Teachers, Admins)
+-- This central table simplifies login and user management.
+
+CREATE TABLE Users (
+    user_id VARCHAR(20) PRIMARY KEY, -- Unique ID (e.g., S101, T505, A001)
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    role ENUM('Student', 'Teacher', 'Admin') NOT NULL, -- Restricted values for user type
+    password_hash VARCHAR(255) NOT NULL,               -- Stores secure password hash
+    is_active BOOLEAN DEFAULT TRUE,                    -- Can be used to disable user access
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2. Table for Attendance Records (The core log)
+-- This records every single clock-in and clock-out event.
+
+CREATE TABLE Attendance (
+    attendance_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(20) NOT NULL,
+    clock_time TIMESTAMP NOT NULL,                      -- Exact date and time of the event
+    event_type ENUM('Clock In', 'Clock Out') NOT NULL, -- IN or OUT
+    
+    -- Foreign Key Constraint links the record to a user
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
+
+
+-- 3. (Optional) Table for Teacher-Specific Information
+-- Used for any fields only relevant to teachers (e.g., department, salary info)
+
+CREATE TABLE Teachers (
+    user_id VARCHAR(20) PRIMARY KEY,
+    department VARCHAR(50),
+    employment_status ENUM('Full-Time', 'Part-Time') DEFAULT 'Full-Time',
+    
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
+
+
+-- 4. (Optional) Table for Student-Specific Information
+-- Used for any fields only relevant to students (e.g., grade, major)
+
+CREATE TABLE Students (
+    user_id VARCHAR(20) PRIMARY KEY,
+    grade_level INT,
+    major VARCHAR(50),
+    
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
